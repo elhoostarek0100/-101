@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>التسجيل - الجندي التعليمية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>تسجيل جديد</h2>
+
+    <form id="registerForm">
+      <label>
+        نوع المستخدم:
+        <select id="userType" required>
+          <option value="">اختر النوع</option>
+          <option value="vip">VIP</option>
+          <option value="general">عام</option>
+        </select>
+      </label>
+
+      <div id="vipSection" style="display:none;">
+        <label>
+          كود VIP:
+          <input type="text" id="vipCode" />
+        </label>
+      </div>
+
+      <div id="generalSection" style="display:none;">
+        <label>
+          اسم الطالب:
+          <input type="text" id="studentName" />
+        </label>
+        <label>
+          اسم الأب:
+          <input type="text" id="fatherName" />
+        </label>
+      </div>
+
+      <button type="submit">تسجيل</button>
+    </form>
+
+    <p id="userInfo"></p>
+    <p><a href="login.html">تسجيل دخول</a></p>
+  </main>
+
+  <script>
+    const userTypeSelect = document.getElementById('userType');
+    const vipSection = document.getElementById('vipSection');
+    const generalSection = document.getElementById('generalSection');
+    const form = document.getElementById('registerForm');
+    const userInfo = document.getElementById('userInfo');
+
+    userTypeSelect.addEventListener('change', () => {
+      if(userTypeSelect.value === 'vip') {
+        vipSection.style.display = 'block';
+        generalSection.style.display = 'none';
+      } else if(userTypeSelect.value === 'general') {
+        vipSection.style.display = 'none';
+        generalSection.style.display = 'block';
+      } else {
+        vipSection.style.display = 'none';
+        generalSection.style.display = 'none';
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const userType = userTypeSelect.value;
+
+      let bannedUsers = JSON.parse(localStorage.getItem('banned_users') || '[]');
+      let approvedUsers = JSON.parse(localStorage.getItem('approved_users') || '[]');
+      let requests = JSON.parse(localStorage.getItem('student_requests') || '[]');
+
+      if(userType === 'vip') {
+        const vipCode = document.getElementById('vipCode').value.trim();
+        const vipAllowedCode = '0001000';
+
+        if(vipCode !== vipAllowedCode) {
+          alert('كود VIP غير صحيح.');
+          return;
+        }
+
+        let vipUser = localStorage.getItem('vip_user');
+        if(vipUser) {
+          vipUser = JSON.parse(vipUser);
+          alert(`أنت مسجل مسبقاً. اسم المستخدم الخاص بك هو: ${vipUser.username}`);
+          userInfo.textContent = `يوزرك: ${vipUser.username}`;
+          return;
+        }
+
+        const newUser = {
+          studentName: 'VIP User',
+          fatherName: 'VIP',
+          username: 'vip_0001'
+        };
+
+        localStorage.setItem('vip_user', JSON.stringify(newUser));
+        alert('تم تسجيل VIP بنجاح. اسم المستخدم الخاص بك: vip_0001');
+        form.reset();
+        userInfo.textContent = `يوزرك: ${newUser.username}`;
+
+      } else if(userType === 'general') {
+        const studentName = document.getElementById('studentName').value.trim();
+        const fatherName = document.getElementById('fatherName').value.trim();
+
+        if(!studentName || !fatherName) {
+          alert('يرجى إدخال اسم الطالب و اسم الأب');
+          return;
+        }
+
+        const baseUsername = studentName.replace(/\s+/g, '').toLowerCase();
+        let username = baseUsername;
+        let suffix = 1;
+
+        function usernameExists(name) {
+          return requests.some(u => u.username === name) || approvedUsers.some(u => u.username === name);
+        }
+
+        while(usernameExists(username)) {
+          username = baseUsername + suffix;
+          suffix++;
+        }
+
+        if(bannedUsers.includes(username)) {
+          alert('أنت محظور ولا يمكنك التسجيل.');
+          return;
+        }
+
+        const alreadyRequested = requests.find(u => u.username === username);
+        const alreadyApproved = approvedUsers.find(u => u.username === username);
+
+        if(alreadyApproved) {
+          alert(`أنت مسجل مسبقاً. اسم المستخدم الخاص بك هو: ${username}`);
+          userInfo.textContent = `يوزرك: ${username}`;
+          return;
+        }
+
+        if(alreadyRequested) {
+          alert('تم إرسال طلب التسجيل مسبقًا، يرجى انتظار الموافقة.');
+          userInfo.textContent = `يوزرك: ${username}`;
+          return;
+        }
+
+        const newUser = { studentName, fatherName, username };
+        requests.push(newUser);
+        localStorage.setItem('student_requests', JSON.stringify(requests));
+
+        alert(`تم إرسال طلب التسجيل. اسم المستخدم الخاص بك هو: ${username}. في انتظار الموافقة.`);
+        userInfo.textContent = `يوزرك: ${username}`;
+        form.reset();
+
+      } else {
+        alert('يرجى اختيار نوع التسجيل');
+      }
+    });
+  </script>
+</body>
+</html>

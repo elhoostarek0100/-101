@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تسجيل دخول - الجندي التعليمية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>تسجيل دخول</h2>
+    <form id="loginForm">
+      <label>
+        اسم المستخدم:
+        <input type="text" id="loginUsername" required />
+      </label>
+      <button type="submit">دخول</button>
+    </form>
+    <p><a href="register.html">إنشاء حساب جديد</a></p>
+
+    <p id="loginMessage"></p>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginMessage = document.getElementById('loginMessage');
+
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+
+      if(!username) {
+        alert('يرجى إدخال اسم المستخدم');
+        return;
+      }
+
+      let bannedUsers = JSON.parse(localStorage.getItem('banned_users') || '[]');
+      if(bannedUsers.includes(username)) {
+        alert('أنت محظور ولا يمكنك الدخول.');
+        return;
+      }
+
+      let approvedUsers = JSON.parse(localStorage.getItem('approved_users') || '[]');
+      let vipUser = JSON.parse(localStorage.getItem('vip_user') || 'null');
+
+      if(vipUser && vipUser.username === username) {
+        alert('مرحباً VIP! تم تسجيل دخولك.');
+        window.location.href = 'vip_dashboard.html'; // ممكن تبني صفحة VIP dashboard لو حابب
+        return;
+      }
+
+      const user = approvedUsers.find(u => u.username === username);
+      if(user) {
+        alert(`مرحباً ${user.studentName}! تم تسجيل دخولك.`);
+        window.location.href = 'user_dashboard.html'; // ممكن تبني صفحة خاصة بالمستخدمين العاديين
+      } else {
+        alert('لم يتم العثور على اسم المستخدم. يرجى التسجيل أولاً أو انتظار الموافقة.');
+      }
+    });
+  </script>
+</body>
+</html>

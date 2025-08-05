@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تسجيل دخول الأدمن</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>تسجيل دخول الأدمن</h2>
+    <form id="adminLoginForm">
+      <label>
+        اسم المستخدم:
+        <input type="text" id="adminUsername" required />
+      </label>
+      <label>
+        كلمة المرور:
+        <input type="password" id="adminPassword" required />
+      </label>
+      <button type="submit">دخول</button>
+    </form>
+
+    <p id="adminLoginMessage"></p>
+  </main>
+
+  <script>
+    // تشفير Base64
+    function encode(str) {
+      return btoa(str);
+    }
+
+    // بيانات الأدمن المشفرة:
+    const adminUserEnc = "YWRtaW4=";  // admin
+    const adminPassEnc = "aGFzc2FuMzMwMTEwMDA=";  // hassan33011000
+
+    const form = document.getElementById('adminLoginForm');
+    const message = document.getElementById('adminLoginMessage');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById('adminUsername').value.trim();
+      const passwordInput = document.getElementById('adminPassword').value.trim();
+
+      if (encode(usernameInput) === adminUserEnc && encode(passwordInput) === adminPassEnc) {
+        alert('تم تسجيل دخول الأدمن بنجاح');
+        window.location.href = 'admin.html';
+      } else {
+        alert('خطأ في اسم المستخدم أو كلمة المرور');
+      }
+    });
+  </script>
+</body>
+</html>

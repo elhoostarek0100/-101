@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة تحكم الأدمن - الجندي التعليمية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>لوحة تحكم الأدمن</h2>
+
+    <section>
+      <h3>طلبات التسجيل الجديدة</h3>
+      <ul id="requestsList"></ul>
+    </section>
+
+    <section>
+      <h3>المستخدمون المعتمدون</h3>
+      <ul id="approvedList"></ul>
+    </section>
+
+    <section>
+      <h3>المستخدمون المحظورون</h3>
+      <ul id="bannedList"></ul>
+    </section>
+
+  </main>
+
+  <script>
+    const requestsList = document.getElementById('requestsList');
+    const approvedList = document.getElementById('approvedList');
+    const bannedList = document.getElementById('bannedList');
+
+    let requests = JSON.parse(localStorage.getItem('student_requests') || '[]');
+    let approvedUsers = JSON.parse(localStorage.getItem('approved_users') || '[]');
+    let bannedUsers = JSON.parse(localStorage.getItem('banned_users') || '[]');
+
+    function renderRequests() {
+      requestsList.innerHTML = '';
+      if(requests.length === 0) {
+        requestsList.innerHTML = '<li>لا توجد طلبات جديدة</li>';
+        return;
+      }
+      requests.forEach((user, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${user.studentName} (${user.username})`;
+        
+        const acceptBtn = document.createElement('button');
+        acceptBtn.textContent = 'قبول';
+        acceptBtn.onclick = () => {
+          approvedUsers.push(user);
+          localStorage.setItem('approved_users', JSON.stringify(approvedUsers));
+
+          requests.splice(index,1);
+          localStorage.setItem('student_requests', JSON.stringify(requests));
+
+          renderRequests();
+          renderApproved();
+        };
+        
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'حذف الطلب';
+        deleteBtn.onclick = () => {
+          requests.splice(index,1);
+          localStorage.setItem('student_requests', JSON.stringify(requests));
+          renderRequests();
+        };
+
+        li.appendChild(acceptBtn);
+        li.appendChild(deleteBtn);
+        requestsList.appendChild(li);
+      });
+    }
+
+    function renderApproved() {
+      approvedList.innerHTML = '';
+      if(approvedUsers.length === 0) {
+        approvedList.innerHTML = '<li>لا يوجد مستخدمين معتمدين</li>';
+        return;
+      }
+
+      approvedUsers.forEach((user, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${user.studentName} (${user.username})`;
+
+        const banBtn = document.createElement('button');
+        banBtn.textContent = 'حظر';
+        banBtn.onclick = () => {
+          bannedUsers.push(user.username);
+          localStorage.setItem('banned_users', JSON.stringify(bannedUsers));
+
+          approvedUsers.splice(index,1);
+          localStorage.setItem('approved_users', JSON.stringify(approvedUsers));
+
+          renderApproved();
+          renderBanned();
+        };
+
+        li.appendChild(banBtn);
+        approvedList.appendChild(li);
+      });
+    }
+
+    function renderBanned() {
+      bannedList.innerHTML = '';
+      if(bannedUsers.length === 0) {
+        bannedList.innerHTML = '<li>لا يوجد مستخدمين محظورين</li>';
+        return;
+      }
+
+      bannedUsers.forEach((username, index) => {
+        const li = document.createElement('li');
+        li.textContent = username;
+
+        const unbanBtn = document.createElement('button');
+        unbanBtn.textContent = 'إلغاء الحظر';
+        unbanBtn.onclick = () => {
+          bannedUsers.splice(index,1);
+          localStorage.setItem('banned_users', JSON.stringify(bannedUsers));
+          renderBanned();
+        };
+
+        li.appendChild(unbanBtn);
+        bannedList.appendChild(li);
+      });
+    }
+
+    renderRequests();
+    renderApproved();
+    renderBanned();
+  </script>
+</body>
+</html>
